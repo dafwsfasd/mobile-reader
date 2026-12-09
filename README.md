@@ -1,3 +1,11 @@
+# Pocket Reader
+
+**Live:** https://dafwsfasd.github.io/mobile-reader/
+
+Pocket Reader is a browser-based reader for PDF, Markdown, HTML and plain text on phones and iPads. It highlights one line at a time, reads text aloud, and remembers where you stopped. The interface follows your browser language on first open, and you can switch between English and Chinese at any time.
+
+Files stay in your browser and are never uploaded. To translate or ask AI about a passage, use your own DeepSeek API key; it is stored only in your browser.
+
 # 随身阅读
 
 在手机和 iPad 的浏览器里阅读本地文件的单页网页。

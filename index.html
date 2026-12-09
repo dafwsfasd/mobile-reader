@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>随身阅读</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title></title>
 <style>
 :root{--thumb-bg:rgba(255,253,248,.92);--bg:#f7f2e9;--surface:#fffaf2;--ink:#232322;--muted:#696a68;--accent:#6557d9;--accent-ink:#fff;--pink:#f8c7c5;--mint:#b8e6d1;--yellow:#f7dfa1;--border:#ddd6ca;--shade:rgba(22,21,31,.48)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--thumb-bg:rgba(40,38,36,.92);--bg:#19191e;--surface:#29292f;--ink:#f4f2ed;--muted:#b5b2b3;--accent:#a99bff;--accent-ink:#19191e;--pink:#72484f;--mint:#35594b;--yellow:#695b39;--border:#45444d;--shade:rgba(0,0,0,.58)}}
@@ -124,33 +124,450 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.2/markdown-it.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 </head><body>
-<header class="top"><strong class="brand">随身阅读</strong><span id="fileName" class="file-name"></span><span id="pdfZoom" class="row" hidden><button id="zoomOut" class="small" aria-label="缩小 PDF">−</button><button id="zoomIn" class="small" aria-label="放大 PDF">＋</button></span><button id="goHome" class="small" hidden>首页</button><button id="topOpen" class="small" hidden>打开文件</button></header>
+<header class="top">
+ <strong class="brand" data-i18n="product"></strong>
+ <span id="fileName" class="file-name"></span>
+ <span id="pdfZoom" class="row" hidden>
+  <button id="zoomOut" class="small" data-i18n-aria="zoomOut" data-i18n-title="zoomOut">−</button>
+  <button id="zoomIn" class="small" data-i18n-aria="zoomIn" data-i18n-title="zoomIn">＋</button>
+ </span>
+ <button id="goHome" class="small" data-i18n="home" hidden></button>
+ <button id="topOpen" class="small" data-i18n="openFile" hidden></button>
+ <button id="languageToggle" class="small" data-i18n-aria="switchLanguageLabel" data-i18n-title="switchLanguageLabel"><span id="languageToggleLabel" data-i18n="switchLanguage"></span></button>
+</header>
 <input id="fileInput" type="file" accept=".pdf,.md,.markdown,.txt,.html,.htm,application/pdf,text/markdown,text/html,text/plain" hidden>
-<section id="home" class="home"><button id="resume" class="open-big" hidden></button><div class="hero"><h1>打开，接着读。</h1><p>PDF、Markdown、HTML 和文本，都留在这台设备上。</p><button id="openBig" class="open-big">打开文件</button></div><p class="hint" style="text-align:center">v1.6</p><div class="recent"><h2>最近打开</h2><div id="recentList" class="hint">还没有记录</div><p class="hint">文件只存在这台设备的浏览器里，不会上传。</p></div></section>
+<section id="home" class="home">
+ <button id="resume" class="open-big" hidden></button>
+ <div class="hero">
+  <h1 data-i18n="heroTitle"></h1>
+  <p data-i18n="heroSubtitle"></p>
+  <button id="openBig" class="open-big" data-i18n="openFile"></button>
+  <p class="hint" data-i18n="dropHint"></p>
+ </div>
+ <p class="hint" style="text-align:center">v1.7</p>
+ <div class="recent">
+  <h2 data-i18n="recent"></h2>
+  <div id="recentList" class="hint"></div>
+  <p class="hint" data-i18n="privacy"></p>
+ </div>
+</section>
 <main id="reader" class="reader" hidden><div id="content" class="content"></div></main>
 <div id="status" class="status" role="status" hidden></div>
 <div id="masks" hidden><div class="mask"></div><div class="mask"></div><div class="mask"></div><div class="mask"></div><div class="focus-outline"></div><div class="marker" hidden></div></div>
-<div id="thumbPad" class="thumb-pad right" hidden aria-label="翻行"><button id="thumbPrev" class="thumb prev" aria-label="上一行">↑</button><button id="thumbNext" class="thumb next" aria-label="下一行">↓</button></div>
-<nav id="toolbar" class="toolbar" hidden aria-label="阅读控制"><button id="prev" class="tool" aria-label="上一行">↑</button><button id="play" class="tool play" aria-label="朗读">▶</button><button id="next" class="tool" aria-label="下一行">↓</button><button id="rate" class="tool rate" aria-label="语速 1.0 倍">语速 1.0×</button><button id="seconds" class="tool seconds" aria-label="每行 4 秒">每行 4s</button><button id="more" class="tool more" aria-label="更多">⋯</button></nav>
-<aside id="settings" class="popover" hidden><div class="row" style="justify-content:space-between"><h2>阅读设置 <small class="hint">v1.6</small></h2><button id="closeSettings" class="chip">关闭</button></div><label class="field">翻行按钮 <select id="thumbSide"><option value="right">屏幕右侧（右手）</option><option value="left">屏幕左侧（左手）</option><option value="bottom">底部工具栏</option></select></label><label class="field">高亮方式 <select id="hlStyle"><option value="mask">遮罩（其余变暗）</option><option value="marker">荧光笔（只涂当前行）</option></select></label><label class="field">荧光笔颜色 <select id="markerColor"><option value="#74c0fc">蓝</option><option value="#ffe066">黄</option><option value="#8ce99a">绿</option><option value="#faa2c1">粉</option><option value="#ffc078">橙</option></select></label><label class="field">遮罩强度 <input id="shade" type="range" min="0" max="80" value="48"></label><label class="field">字号 <input id="fontSize" type="range" min="14" max="28" value="18"></label>
-<fieldset class="font-settings"><legend>字体</legend>
- <label class="field">英文字体 <select id="fontEn"></select></label>
- <label class="field">中文字体 <select id="fontZh"></select></label>
- <button id="importFont" type="button" class="chip">导入字体文件…</button>
- <input id="fontInput" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" hidden>
- <p class="hint">在『文件』App → iCloud 云盘 → Fonts 里选 方正屏显雅宋.TTF，导入一次即可，字体只存在这台设备的浏览器里，不会上传。</p>
- <p class="hint">PDF 使用文件自带字体</p>
-</fieldset>
-<label class="field">自动播放秒数 <input id="autoSeconds" type="number" min="1" max="60" value="4"></label><button id="autoToggle" class="chip">开启自动播放</button><div class="row" style="margin-top:12px"><button id="themeToggle" class="chip">切换夜间模式</button><button id="translateLine" class="chip">翻译当前行</button></div><label class="field">英文声音 <select id="voiceEn"></select></label><label class="field">中文声音 <select id="voiceZh"></select></label><div class="row"><button id="voicePreviewEn" class="chip">试听英文</button><button id="voicePreviewZh" class="chip">试听中文</button></div><p class="hint">iPhone：设置 → 辅助功能 → 朗读内容 → 声音，可下载更自然的增强声音。</p><label class="field">DeepSeek 模型 <input id="model" value="deepseek-chat" autocomplete="off"></label><div class="row"><button id="changeKey" class="chip">更换 key</button><button id="deleteKey" class="chip">删除 key</button></div><div style="margin-top:20px"><div class="row"><button id="clearCache" class="chip">清除本机缓存的文件</button><button id="clearFonts" type="button" class="chip" disabled>清除导入的字体（0 个）</button></div>
-<div id="fontClearConfirm" class="row" hidden><span>确定清除本机导入的字体？</span><button id="confirmClearFonts" type="button" class="chip">确认清除</button><button id="cancelClearFonts" type="button" class="chip">取消</button></div>
-<div id="cacheConfirm" class="row" hidden><span>确定清除本机文件副本？</span><button id="confirmClear" class="chip">确认清除</button><button id="cancelClear" class="chip">取消</button></div></div></aside>
-<div id="selectionMenu" class="select-menu" hidden><button data-action="translate">翻译</button><button data-action="ask">问 AI</button><button data-action="speak">朗读</button></div>
-<section id="sheet" class="sheet" hidden><div class="sheet-header"><h2 id="sheetTitle">阅读助手</h2><div class="row"><button id="newChat" class="chip">新对话</button><button id="abort" class="chip">取消</button><button id="closeSheet" class="chip">关闭</button></div></div><div id="sheetBody" class="sheet-body"></div><div id="askForm" hidden><textarea id="question" placeholder="继续提问…"></textarea><button id="sendQuestion" class="open-big">发送</button></div></section>
-<dialog id="keyDialog" class="dialog"><h2>输入 DeepSeek API key</h2><p class="hint">key 只保存在这台设备的浏览器里，不会上传到别处。</p><input id="keyInput" type="password" autocomplete="off" placeholder="sk-…"><div class="row" style="margin-top:16px"><button id="saveKey" class="chip">保存</button><button id="cancelKey" class="chip">取消</button></div><p id="keyHint" class="hint"></p></dialog>
+<div id="thumbPad" class="thumb-pad right" hidden data-i18n-aria="lineNavigation">
+ <button id="thumbPrev" class="thumb prev" data-i18n-aria="prevLine" data-i18n-title="prevLine">↑</button>
+ <button id="thumbNext" class="thumb next" data-i18n-aria="nextLine" data-i18n-title="nextLine">↓</button>
+</div>
+<nav id="toolbar" class="toolbar" hidden data-i18n-aria="controls">
+ <button id="prev" class="tool" data-i18n-aria="prevLine" data-i18n-title="prevLine">↑</button>
+ <button id="play" class="tool play">▶</button>
+ <button id="next" class="tool" data-i18n-aria="nextLine" data-i18n-title="nextLine">↓</button>
+ <button id="rate" class="tool rate"></button>
+ <button id="seconds" class="tool seconds"></button>
+ <button id="more" class="tool more" data-i18n-aria="more" data-i18n-title="more">⋯</button>
+</nav>
+<aside id="settings" class="popover" hidden>
+ <div class="row" style="justify-content:space-between">
+  <h2><span data-i18n="settings"></span> <small class="hint">v1.7</small></h2>
+  <button id="closeSettings" class="chip" data-i18n="close"></button>
+ </div>
+ <label class="field"><span data-i18n="language"></span>
+  <select id="interfaceLanguage">
+   <option value="zh" lang="zh-CN" data-i18n="languageZh"></option>
+   <option value="en" lang="en" data-i18n="languageEn"></option>
+  </select>
+ </label>
+ <label class="field"><span data-i18n="thumbSide"></span>
+  <select id="thumbSide">
+   <option value="right" data-i18n="thumbRight"></option>
+   <option value="left" data-i18n="thumbLeft"></option>
+   <option value="bottom" data-i18n="thumbBottom"></option>
+  </select>
+ </label>
+ <label class="field"><span data-i18n="highlight"></span>
+  <select id="hlStyle">
+   <option value="mask" data-i18n="highlightMask"></option>
+   <option value="marker" data-i18n="highlightMarker"></option>
+  </select>
+ </label>
+ <label class="field"><span data-i18n="markerColor"></span>
+  <select id="markerColor">
+   <option value="#74c0fc" data-i18n="blue"></option>
+   <option value="#ffe066" data-i18n="yellow"></option>
+   <option value="#8ce99a" data-i18n="green"></option>
+   <option value="#faa2c1" data-i18n="pink"></option>
+   <option value="#ffc078" data-i18n="orange"></option>
+  </select>
+ </label>
+ <label class="field"><span data-i18n="shade"></span> <input id="shade" type="range" min="0" max="80" value="48"></label>
+ <label class="field"><span data-i18n="fontSize"></span> <input id="fontSize" type="range" min="14" max="28" value="18"></label>
+ <fieldset class="font-settings">
+  <legend data-i18n="fonts"></legend>
+  <label class="field"><span data-i18n="fontEn"></span> <select id="fontEn"></select></label>
+  <label class="field"><span data-i18n="fontZh"></span> <select id="fontZh"></select></label>
+  <button id="importFont" type="button" class="chip" data-i18n="importFont"></button>
+  <input id="fontInput" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" hidden>
+  <p class="hint" data-i18n="importFontHint"></p>
+  <p class="hint" data-i18n="pdfFontHint"></p>
+ </fieldset>
+ <label class="field"><span data-i18n="autoSeconds"></span> <input id="autoSeconds" type="number" min="1" max="60" value="4"></label>
+ <button id="autoToggle" class="chip"></button>
+ <div class="row" style="margin-top:12px">
+  <button id="themeToggle" class="chip" data-i18n="themeToggle"></button>
+  <button id="translateLine" class="chip" data-i18n="translateLine"></button>
+ </div>
+ <label class="field"><span data-i18n="voiceEn"></span> <select id="voiceEn"></select></label>
+ <label class="field"><span data-i18n="voiceZh"></span> <select id="voiceZh"></select></label>
+ <div class="row">
+  <button id="voicePreviewEn" class="chip" data-i18n="voicePreviewEn"></button>
+  <button id="voicePreviewZh" class="chip" data-i18n="voicePreviewZh"></button>
+ </div>
+ <p class="hint" data-i18n="voiceHint"></p>
+ <label class="field"><span data-i18n="model"></span> <input id="model" value="deepseek-chat" autocomplete="off"></label>
+ <div class="row">
+  <button id="changeKey" class="chip" data-i18n="changeKey"></button>
+  <button id="deleteKey" class="chip" data-i18n="deleteKey"></button>
+ </div>
+ <div style="margin-top:20px">
+  <div class="row">
+   <button id="clearCache" class="chip"></button>
+   <button id="clearFonts" type="button" class="chip" disabled></button>
+  </div>
+  <div id="fontClearConfirm" class="row" hidden>
+   <span data-i18n="fontConfirm"></span>
+   <button id="confirmClearFonts" type="button" class="chip" data-i18n="confirmClear"></button>
+   <button id="cancelClearFonts" type="button" class="chip" data-i18n="cancel"></button>
+  </div>
+  <div id="cacheConfirm" class="row" hidden>
+   <span data-i18n="cacheConfirm"></span>
+   <button id="confirmClear" class="chip" data-i18n="confirmClear"></button>
+   <button id="cancelClear" class="chip" data-i18n="cancel"></button>
+  </div>
+ </div>
+</aside>
+<div id="selectionMenu" class="select-menu" hidden>
+ <button data-action="translate" data-i18n="translate"></button>
+ <button data-action="ask" data-i18n="ask"></button>
+ <button data-action="speak" data-i18n="readAloud"></button>
+</div>
+<section id="sheet" class="sheet" hidden>
+ <div class="sheet-header">
+  <h2 id="sheetTitle" data-i18n="assistant"></h2>
+  <div class="row">
+   <button id="newChat" class="chip" data-i18n="newChat"></button>
+   <button id="abort" class="chip" data-i18n="cancel"></button>
+   <button id="closeSheet" class="chip" data-i18n="close"></button>
+  </div>
+ </div>
+ <div id="sheetBody" class="sheet-body"></div>
+ <div id="askForm" hidden>
+  <textarea id="question" data-i18n-placeholder="questionPlaceholder" data-i18n-aria="questionPlaceholder"></textarea>
+  <button id="sendQuestion" class="open-big" data-i18n="send"></button>
+ </div>
+</section>
+<dialog id="keyDialog" class="dialog" aria-labelledby="keyTitle">
+ <h2 id="keyTitle" data-i18n="keyTitle"></h2>
+ <p class="hint" data-i18n="keyPrivacy"></p>
+ <input id="keyInput" type="password" autocomplete="off" data-i18n-placeholder="keyPlaceholder" data-i18n-aria="keyLabel">
+ <div class="row" style="margin-top:16px">
+  <button id="saveKey" class="chip" data-i18n="save"></button>
+  <button id="cancelKey" class="chip" data-i18n="cancel"></button>
+ </div>
+ <p id="keyHint" class="hint" data-i18n="keyUnsavedHint" hidden></p>
+</dialog>
 <script type="module">
 import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs';
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
 /*__LIB_START__*/
+// BEGIN lib/i18n.js
+const messages = {
+ zh: {
+  product: "随身阅读",
+  home: "首页",
+  heroTitle: "打开，接着读。",
+  heroSubtitle: "PDF、Markdown、HTML 和文本，都留在这台设备上。",
+  openFile: "打开文件",
+  dropHint: "也可以把文件拖到这里。",
+  recent: "最近打开",
+  recentEmpty: "还没有记录",
+  resume: "继续读《{name}》· 第 {line} 行",
+  recentLine: "{name} · 第 {line} 行",
+  recentLineUncached: "{name} · 第 {line} 行 · 需重新选择",
+  privacy: "文件只存在这台设备的浏览器里，不会上传。",
+  cacheClear: "清除本机缓存的文件（{count} 个，共 {size} MB）",
+  cacheConfirm: "确定清除本机文件副本？",
+  cacheCleared: "本机文件缓存已清除",
+  cacheClearFailed: "无法清除本机缓存",
+  cacheMissing: "本机副本已被清除，请重新选择这个文件",
+  fileReselect: "请重新选择这个文件，会回到上次位置",
+  switchLanguage: "EN",
+  switchLanguageLabel: "切换到英文",
+  language: "界面语言",
+  languageZh: "中文",
+  languageEn: "English",
+  zoomOut: "缩小 PDF",
+  zoomIn: "放大 PDF",
+  lineNavigation: "翻行",
+  prevLine: "上一行",
+  nextLine: "下一行",
+  controls: "阅读控制",
+  readAloud: "朗读",
+  pauseSpeech: "暂停朗读",
+  speechRate: "语速 {rate}",
+  lineSeconds: "每行 {seconds}s",
+  lineSecondsLabel: "每行 {seconds} 秒",
+  secondsDisabled: "朗读中由语音推进",
+  more: "更多设置",
+  settings: "阅读设置",
+  close: "关闭",
+  thumbSide: "翻行按钮",
+  thumbRight: "屏幕右侧（右手）",
+  thumbLeft: "屏幕左侧（左手）",
+  thumbBottom: "底部工具栏",
+  highlight: "高亮方式",
+  highlightMask: "遮罩（其余变暗）",
+  highlightMarker: "荧光笔（只涂当前行）",
+  markerColor: "荧光笔颜色",
+  blue: "蓝",
+  yellow: "黄",
+  green: "绿",
+  pink: "粉",
+  orange: "橙",
+  shade: "遮罩强度",
+  fontSize: "字号",
+  fonts: "字体",
+  fontEn: "英文字体",
+  fontZh: "中文字体",
+  importFont: "导入字体文件…",
+  importFontHint: "在『文件』App → iCloud 云盘 → Fonts 里选 方正屏显雅宋.TTF，导入一次即可，字体只存在这台设备的浏览器里，不会上传。",
+  pdfFontHint: "PDF 使用文件自带字体",
+  fontSystem: "系统无衬线",
+  fontPingFang: "苹方（系统）",
+  fontSongti: "宋体（系统 Songti SC）",
+  fontYasong: "方正屏显雅宋",
+  fontYasongImport: "方正屏显雅宋（需导入）",
+  unnamedFont: "导入字体",
+  fontClear: "清除导入的字体（{count} 个）",
+  fontConfirm: "确定清除本机导入的字体？",
+  fontTooLarge: "单个字体文件不能超过 30 MB",
+  fontUnsupported: "当前浏览器不支持导入字体",
+  fontSaveFailed: "无法保存字体。请检查浏览器的本机储存空间，或关闭旧版阅读器标签页后重试。",
+  fontImported: "已导入并选中 {family}",
+  fontLoadFailed: "无法加载字体文件，请选择有效的 TTF、OTF、WOFF 或 WOFF2 文件",
+  fontCleared: "已清除导入的字体",
+  fontClearFailed: "无法清除导入的字体",
+  fontImportYasong: "请先导入方正屏显雅宋字体文件",
+  autoSeconds: "自动播放秒数",
+  autoStart: "开启自动播放",
+  autoStop: "停止自动播放",
+  themeToggle: "切换夜间模式",
+  translateLine: "翻译当前行",
+  voiceEn: "英文声音",
+  voiceZh: "中文声音",
+  voicePreviewEn: "试听英文",
+  voicePreviewZh: "试听中文",
+  voiceHint: "iPhone：设置 → 辅助功能 → 朗读内容 → 声音，可下载更自然的增强声音。",
+  voiceAutomatic: "自动选择",
+  speechUnsupported: "当前浏览器不支持朗读",
+  speechResume: "返回后点 ▶ 继续",
+  documentInfo: "文档信息",
+  openingFile: "正在打开文件…",
+  libraryUnavailable: "打开失败：阅读库未加载",
+  noReadableText: "文件中没有可阅读的文字",
+  openFailed: "打开失败：{detail}",
+  openFailedGeneric: "打开失败：文件无法读取",
+  pdfTextFailed: "第 {page} 页文字读取失败：{detail}",
+  pdfRenderFailed: "第 {page} 页显示失败",
+  pdfRenderFailedDetail: "第 {page} 页显示失败：{detail}",
+  model: "DeepSeek 模型",
+  changeKey: "更换 API key",
+  deleteKey: "删除 API key",
+  confirmClear: "确认清除",
+  cancel: "取消",
+  translate: "翻译",
+  ask: "问 AI",
+  assistant: "阅读助手",
+  newChat: "新对话",
+  chatStarted: "已开始新对话",
+  questionPlaceholder: "继续提问…",
+  send: "发送",
+  keyTitle: "输入 DeepSeek API key",
+  keyPrivacy: "key 只保存在这台设备的浏览器里，不会上传到别处。",
+  keyPlaceholder: "sk-…",
+  keyLabel: "DeepSeek API key",
+  save: "保存",
+  keyDeleted: "key 已删除",
+  keyUnsavedHint: "此环境无法保存 key；本页关闭后会丢失。",
+  keyUnsaved: "key 仅保存在当前页面",
+  keyInvalid: "key 无效，请在 ⋯ 里更换",
+  deepSeekBalance: "DeepSeek 余额不足",
+  deepSeekFailed: "DeepSeek 请求失败（{status}）",
+  deepSeekConnection: "连不上 DeepSeek",
+  deepSeekUnexpected: "DeepSeek 请求失败：{detail}",
+  requestCancelled: "已取消请求",
+  aiError: "⚠️ {message}",
+  askSystem: "你是阅读助手。用简体中文回答，术语保留英文。只根据给定上下文回答。",
+  askPrompt: "引用：{text}\n文件：{file}\n位置：{location}\n上下文：\n{context}",
+  translationPrompt: "请翻译并解释选中文本（{direction}）：\n{text}\n\n文件：{file}\n位置：{location}\n前后两行：\n{context}",
+  pdfLocation: "第 {page} 页",
+  sectionLocation: "当前小节",
+  directionZhEn: "中译英",
+  directionEnZh: "英译中",
+  translateSystem: "你是阅读助手。只根据给定上下文翻译和解释。",
+  translateToEnglish: "选中文本是中文。先给出自然、地道的英文表达（标题「英文表达」）；如果书面语和口语差别明显，再分别给一个（标注「书面」「口语」）。然后用中文一两句话说明关键用词为什么这样选，结合上下文。",
+  translateToChinese: "先给中文译文（标题「中文译文」），再用一两句话结合上下文解释。",
+ },
+ en: {
+  product: "Pocket Reader",
+  home: "Home",
+  heroTitle: "Open a file and read.",
+  heroSubtitle: "Read PDF, Markdown, HTML and text files on this device.",
+  openFile: "Open file",
+  dropHint: "Or drop a file here.",
+  recent: "Recently opened",
+  recentEmpty: "No recent files",
+  resume: "Continue reading {name} · Line {line}",
+  recentLine: "{name} · Line {line}",
+  recentLineUncached: "{name} · Line {line} · Select file again",
+  privacy: "Your files stay in this browser and aren’t uploaded.",
+  cacheClear: "Clear file cache ({count} · {size} MB)",
+  cacheConfirm: "Clear the file copies stored in this browser?",
+  cacheCleared: "File cache cleared.",
+  cacheClearFailed: "Couldn’t clear the file cache.",
+  cacheMissing: "The saved copy is gone. Select the file again.",
+  fileReselect: "Select the file again to resume where you left off.",
+  switchLanguage: "中文",
+  switchLanguageLabel: "Switch to Chinese",
+  language: "Language",
+  languageZh: "中文",
+  languageEn: "English",
+  zoomOut: "Zoom out of PDF",
+  zoomIn: "Zoom in on PDF",
+  lineNavigation: "Line navigation",
+  prevLine: "Previous line",
+  nextLine: "Next line",
+  controls: "Reading controls",
+  readAloud: "Read aloud",
+  pauseSpeech: "Pause reading",
+  speechRate: "Speed {rate}",
+  lineSeconds: "{seconds} s/line",
+  lineSecondsLabel: "{seconds} seconds per line",
+  secondsDisabled: "Lines advance automatically during read-aloud",
+  more: "More settings",
+  settings: "Reading settings",
+  close: "Close",
+  thumbSide: "Line button placement",
+  thumbRight: "Right side",
+  thumbLeft: "Left side",
+  thumbBottom: "Bottom toolbar",
+  highlight: "Highlight style",
+  highlightMask: "Dim surrounding text",
+  highlightMarker: "Highlight current line",
+  markerColor: "Highlight colour",
+  blue: "Blue",
+  yellow: "Yellow",
+  green: "Green",
+  pink: "Pink",
+  orange: "Orange",
+  shade: "Dim intensity",
+  fontSize: "Text size",
+  fonts: "Fonts",
+  fontEn: "English font",
+  fontZh: "Chinese font",
+  importFont: "Import font…",
+  importFontHint: "On iPhone or iPad, choose a font file in Files (for example, iCloud Drive → Fonts). Import it once. The font stays in this browser.",
+  pdfFontHint: "PDFs use the fonts in the file.",
+  fontSystem: "System sans serif",
+  fontPingFang: "PingFang SC (system)",
+  fontSongti: "Songti SC (system)",
+  fontYasong: "Founder Pingxian Yasong",
+  fontYasongImport: "Founder Pingxian Yasong (import required)",
+  unnamedFont: "Imported font",
+  fontClear: "Clear imported fonts ({count})",
+  fontConfirm: "Remove all imported fonts from this browser?",
+  fontTooLarge: "Font files must be 30 MB or smaller.",
+  fontUnsupported: "This browser doesn’t support font imports.",
+  fontSaveFailed: "Couldn’t save the font. Check browser storage or close older Pocket Reader tabs and try again.",
+  fontImported: "Imported and selected {family}.",
+  fontLoadFailed: "Couldn’t load the font. Choose a valid TTF, OTF, WOFF or WOFF2 file.",
+  fontCleared: "Imported fonts cleared.",
+  fontClearFailed: "Couldn’t clear imported fonts.",
+  fontImportYasong: "Import the Founder Pingxian Yasong font first.",
+  autoSeconds: "Auto-scroll seconds per line",
+  autoStart: "Start auto-scroll",
+  autoStop: "Stop auto-scroll",
+  themeToggle: "Toggle dark mode",
+  translateLine: "Translate current line",
+  voiceEn: "English voice",
+  voiceZh: "Chinese voice",
+  voicePreviewEn: "Preview English voice",
+  voicePreviewZh: "Preview Chinese voice",
+  voiceHint: "On iPhone, download enhanced voices in Settings → Accessibility → Spoken Content → Voices.",
+  voiceAutomatic: "Automatic",
+  speechUnsupported: "This browser doesn’t support read-aloud.",
+  speechResume: "Tap ▶ to resume when you return.",
+  documentInfo: "Document information",
+  openingFile: "Opening file…",
+  libraryUnavailable: "Couldn’t open the file. The reading library hasn’t loaded.",
+  noReadableText: "This file has no readable text.",
+  openFailed: "Couldn’t open the file: {detail}",
+  openFailedGeneric: "Couldn’t open the file.",
+  pdfTextFailed: "Couldn’t read text on page {page}: {detail}",
+  pdfRenderFailed: "Couldn’t display page {page}.",
+  pdfRenderFailedDetail: "Couldn’t display page {page}: {detail}",
+  model: "DeepSeek model",
+  changeKey: "Change API key",
+  deleteKey: "Delete API key",
+  confirmClear: "Clear",
+  cancel: "Cancel",
+  translate: "Translate",
+  ask: "Ask AI",
+  assistant: "Reading assistant",
+  newChat: "New chat",
+  chatStarted: "Started a new chat.",
+  questionPlaceholder: "Ask a follow-up…",
+  send: "Send",
+  keyTitle: "Enter your DeepSeek API key",
+  keyPrivacy: "Your key is stored in this browser and used only for DeepSeek requests.",
+  keyPlaceholder: "sk-…",
+  keyLabel: "DeepSeek API key",
+  save: "Save",
+  keyDeleted: "API key deleted.",
+  keyUnsavedHint: "This browser can’t save the key. It will be lost when you close this page.",
+  keyUnsaved: "Your key is available on this page only.",
+  keyInvalid: "Invalid API key. Replace it in settings.",
+  deepSeekBalance: "Your DeepSeek balance is too low.",
+  deepSeekFailed: "DeepSeek request failed ({status}).",
+  deepSeekConnection: "Couldn’t connect to DeepSeek.",
+  deepSeekUnexpected: "DeepSeek request failed: {detail}",
+  requestCancelled: "Request cancelled.",
+  aiError: "⚠️ {message}",
+  askSystem: "You are a reading assistant. Answer in English using only the supplied context.",
+  askPrompt: "Quote: {text}\nFile: {file}\nLocation: {location}\nContext:\n{context}",
+  translationPrompt: "Translate and explain the selection ({direction}):\n{text}\n\nFile: {file}\nLocation: {location}\nSurrounding lines:\n{context}",
+  pdfLocation: "Page {page}",
+  sectionLocation: "Current section",
+  directionZhEn: "Chinese to English",
+  directionEnZh: "English to Chinese",
+  translateSystem: "You are a reading assistant. Translate and explain using only the supplied context.",
+  translateToEnglish: "The selection is in Chinese. Give a natural English translation under “English translation.” If the formal and conversational versions differ substantially, give both and label them. Explain the main word choices in one or two English sentences using the context.",
+  translateToChinese: "Give a Simplified Chinese translation under “Chinese translation,” then explain it in one or two English sentences using the context.",
+ }
+};
+
+const LANGUAGE_KEY = 'mobileReader.lang';
+
+function initialLanguage(saved, browserLanguage) {
+ if (saved === 'zh' || saved === 'en') return saved;
+ return /^zh/i.test(browserLanguage || '') ? 'zh' : 'en';
+}
+
+function translate(language, key, params = {}) {
+ return messages[language][key].replace(/\{(\w+)\}/g, (placeholder, name) =>
+  Object.hasOwn(params, name) ? params[name] : placeholder);
+}
+
+// END lib/i18n.js
 // BEGIN lib/focus.js
 // Input items use PDF viewport coordinates: x, y (baseline), width, height, text.
 function findGutter(items,pageWidth){
@@ -273,6 +690,7 @@ function createLineSpeechController({getText,advance,paint,speak,cancel,onStateC
 
 // END lib/line-speech.js
 // BEGIN lib/reader-utils.js
+
 const RECENT_KEY='mobileReader.recent';
 const MAX_CONTEXT=6000;
 
@@ -322,13 +740,14 @@ function updateRecent(records,file,position){
 }
 
 // Translation direction follows the selected text: Chinese → English, anything else → Chinese.
-function translationRequest(text){
+function translationRequest(text, language = 'zh'){
  const s=String(text||'');const zh=(s.match(/[\u3400-\u9fff]/g)||[]).length,words=(s.match(/[A-Za-z][A-Za-z'-]*/g)||[]).length;
  // compare Chinese characters with English words, so a Chinese sentence with a few English terms still counts as Chinese
  const toEnglish=zh>0&&zh>=words;
- return toEnglish
-  ?{direction:'zh-en',instruction:'选中文本是中文。先给出自然、地道的英文表达（标题「英文表达」）；如果书面语和口语差别明显，再分别给一个（标注「书面」「口语」）。然后用中文一两句话说明关键用词为什么这样选，结合上下文。'}
-  :{direction:'en-zh',instruction:'先给中文译文（标题「中文译文」），再用一两句话结合上下文解释。'};
+ return {
+  direction: toEnglish ? 'zh-en' : 'en-zh',
+  instruction: translate(language, toEnglish ? 'translateToEnglish' : 'translateToChinese')
+ };
 }
 
 // END lib/reader-utils.js
@@ -390,11 +809,11 @@ function closestAutoSeconds(value){
 
 // END lib/recent-files.js
 // BEGIN lib/reader-fonts.js
+
 const HAN_RANGES = [[0x3400, 0x4dbf], [0x4e00, 0x9fff], [0xf900, 0xfaff], [0x20000, 0x323af]];
 const MAX_FONT_BYTES = 30 * 1024 * 1024;
 const IA_FONT = 'iA Writer Quattro S';
 const SYSTEM_LATIN_FONT = 'Reader System Latin';
-const YASONG_FONT = '方正屏显雅宋';
 
 function cssFontName(family) {
  return '"' + family.replace(/["\\\x00-\x1f\x7f]/g, char => {
@@ -592,7 +1011,7 @@ function fontLanguage(hasHan) {
 }
 
 async function inspectReaderFont(buffer, filename) {
- const fallback = filename.replace(/\.[^.]+$/, '').trim() || '导入字体';
+ const fallback = filename.replace(/\.[^.]+$/, '').trim() || translate('zh', 'unnamedFont');
  try {
   const view = new DataView(buffer);
   const signature = fontTag(view, 0);
@@ -746,7 +1165,7 @@ async function getPdfText(session,entry){
   entry.textReady=true;
   refreshPdfLines(session);
   return content;
- })().catch(error=>{if(pdfAlive(session))notify(`第 ${entry.number} 页文字读取失败：${error.message}`,5000);return null}).finally(()=>{entry.textBusy=false;entry.textPromise=null;cleanupPdfPage(entry);cleanupPdfDocument(session)});
+ })().catch(error=>{if(pdfAlive(session))notify('pdfTextFailed', 5000, {page: entry.number, detail: error.message});return null}).finally(()=>{entry.textBusy=false;entry.textPromise=null;cleanupPdfPage(entry);cleanupPdfDocument(session)});
  return entry.textPromise;
 }
 function pdfPixelRatio(width,height){
@@ -774,7 +1193,7 @@ function renderPdfPage(session,entry){
   entry.canvas=canvas;entry.wrap.prepend(canvas);
   const task=page.render({canvasContext:canvas.getContext('2d'),viewport,transform:[ratio,0,0,ratio,0,0]});
   entry.task=task;
-  try{await task.promise}catch(error){if(error?.name!=='RenderingCancelledException'&&pdfAlive(session))notify(`第 ${entry.number} 页显示失败`,5000);return}
+  try{await task.promise}catch(error){if(error?.name!=='RenderingCancelledException'&&pdfAlive(session))notify('pdfRenderFailed', 5000, {page: entry.number});return}
   if(!pdfAlive(session)||token!==entry.token)return;
   entry.task=null;
   const content=await getPdfText(session,entry)||await page.getTextContent();
@@ -784,7 +1203,7 @@ function renderPdfPage(session,entry){
   entry.layer=layer;entry.wrap.insertBefore(layer,entry.wrap.querySelector('.page-label'));
   try{await new pdfjsLib.TextLayer({textContentSource:content,container:layer,viewport}).render()}
   catch{for(const item of content.items){const span=document.createElement('span');span.textContent=item.str;const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);Object.assign(span.style,{left:`${x}px`,top:`${y-item.height*viewport.scale}px`,fontSize:`${item.height*viewport.scale}px`});layer.append(span)}}
- })().catch(error=>{if(pdfAlive(session)&&token===entry.token)notify(`第 ${entry.number} 页显示失败：${error.message}`,5000)});
+ })().catch(error=>{if(pdfAlive(session)&&token===entry.token)notify('pdfRenderFailedDetail', 5000, {page: entry.number, detail: error.message})});
  entry.renderPromise=promise;
  void promise.finally(()=>{if(token===entry.token){entry.renderPromise=null;entry.settling=null;entry.task=null;cleanupPdfPage(entry);cleanupPdfDocument(session)}});
  return promise;
@@ -852,9 +1271,9 @@ const FONT_KEYS = {en:'mobileReader.fontEn', zh:'mobileReader.fontZh'};
 const DEFAULT_FONTS = {en:'system', zh:'pingfang'};
 const FONT_SELECTS = {en:'fontEn', zh:'fontZh'};
 const BUILTIN_FONTS = {
- en:[['system','系统无衬线',SYSTEM_LATIN_FONT], ['ia',IA_FONT,IA_FONT]],
- zh:[['pingfang','苹方（系统）','PingFang SC'], ['songti','宋体（系统 Songti SC）','Songti SC'],
-  ['yasong','方正屏显雅宋（需导入）','PingFang SC']]
+ en:[['system','fontSystem',SYSTEM_LATIN_FONT], ['ia',null,IA_FONT]],
+ zh:[['pingfang','fontPingFang','PingFang SC'], ['songti','fontSongti','Songti SC'],
+  ['yasong','fontYasongImport','PingFang SC']]
 };
 const importedFonts = new Map();
 const fontChoices = {...DEFAULT_FONTS};
@@ -873,10 +1292,14 @@ function importedYasong() {
 function fontOptions(lang) {
  const yasong = importedYasong();
  const builtin = BUILTIN_FONTS[lang].map(([key, label, family]) =>
-  key === 'yasong' && yasong ? [key, YASONG_FONT, yasong.faceFamily] : [key, label, family]);
+  key === 'yasong' && yasong ? [key, t('fontYasong'), yasong.faceFamily] : [key, label ? t(label) : family, family]);
  return [...builtin, ...[...importedFonts.values()]
   .filter(font => font.language === lang && !(lang === 'zh' && font === yasong))
-  .map(font => [`import:${font.family}`, font.family, font.faceFamily])];
+  .map(font => [`import:${font.family}`, fontDisplayName(font.family), font.faceFamily])];
+}
+
+function fontDisplayName(family) {
+ return family === translate('zh', 'unnamedFont') ? t('unnamedFont') : family;
 }
 
 function renderFontSettings() {
@@ -885,7 +1308,7 @@ function renderFontSettings() {
   select.replaceChildren(...fontOptions(lang).map(([key,label]) => new Option(label,key)));
   select.value = fontChoices[lang];
  }
- $('clearFonts').textContent = `清除导入的字体（${importedFonts.size} 个）`;
+ $('clearFonts').textContent = t('fontClear', {count: importedFonts.size});
  $('clearFonts').disabled = fontActionRunning || !importedFonts.size;
  $('importFont').disabled = $('confirmClearFonts').disabled = fontActionRunning;
 }
@@ -908,7 +1331,7 @@ async function applyReaderFontPreferences(refresh = false) {
      content.classList.contains('yasong-reader') === regularHeadings) return;
  content.style.setProperty('--reader-font-stack', stack);
  content.classList.toggle('yasong-reader', regularHeadings);
- if (state.file && state.kind !== 'pdf' && state.lines.length) reflowAfterFontChange();
+ if (state.file && state.kind !== 'pdf' && state.lines.length) reflowTextKeepingPosition();
 }
 
 function setReaderFontChoice(lang, choice, refresh = false) {
@@ -976,11 +1399,11 @@ async function restoreImportedFonts() {
 async function importReaderFont(file) {
  if (!file || fontActionRunning) return;
  if (file.size > MAX_FONT_BYTES) {
-  notify('单个字体文件不能超过 30 MB');
+  notify('fontTooLarge');
   return;
  }
  if (typeof FontFace === 'undefined' || !document.fonts) {
-  notify('当前浏览器不支持导入字体');
+  notify('fontUnsupported');
   return;
  }
  fontActionRunning = true;
@@ -994,7 +1417,7 @@ async function importReaderFont(file) {
   try {
    await useFontStore('readwrite', store => store.put({family,language:resolvedLanguage,buffer}));
   } catch {
-   notify('无法保存字体。请检查浏览器的本机储存空间，或关闭旧版阅读器标签页后重试。',6500);
+   notify('fontSaveFailed',6500);
    return;
   }
   const previous = importedFonts.get(family);
@@ -1010,9 +1433,9 @@ async function importReaderFont(file) {
   }
   const key = isYasong(family) && resolvedLanguage === 'zh' ? 'yasong' : `import:${family}`;
   setReaderFontChoice(resolvedLanguage, key, true);
-  notify(`已导入并选中 ${family}`);
+  notify('fontImported', 3800, {family});
  } catch {
-  notify('无法加载字体文件，请选择有效的 TTF、OTF、WOFF 或 WOFF2 文件');
+  notify('fontLoadFailed');
  } finally {
   fontActionRunning = false;
   renderFontSettings();
@@ -1036,9 +1459,9 @@ async function clearImportedFonts() {
    }
   }
   await applyReaderFontPreferences();
-  notify('已清除导入的字体');
+  notify('fontCleared');
  } catch {
-  notify('无法清除导入的字体');
+  notify('fontClearFailed');
  } finally {
   $('fontClearConfirm').hidden = true;
   fontActionRunning = false;
@@ -1052,7 +1475,7 @@ function initFontSettings() {
   select.onchange = () => {
    if (select.value === 'yasong' && !importedYasong()) {
     select.value = fontChoices[lang];
-    notify('请先导入方正屏显雅宋字体文件');
+    notify('fontImportYasong');
     $('fontInput').click();
     return;
    }
@@ -1068,7 +1491,6 @@ function initFontSettings() {
  $('clearFonts').onclick = () => $('fontClearConfirm').hidden = false;
  $('cancelClearFonts').onclick = () => $('fontClearConfirm').hidden = true;
  $('confirmClearFonts').onclick = clearImportedFonts;
- renderFontSettings();
  void restoreImportedFonts().then(() => {
   fontActionRunning = false;
   renderFontSettings();
@@ -1076,7 +1498,7 @@ function initFontSettings() {
  });
 }
 
-function reflowAfterFontChange() {
+function reflowTextKeepingPosition(scroll = true) {
  const previous = state.lines[state.index];
  const previousBlock = state.lines.filter(line => line.blockIndex === previous.blockIndex);
  const lines = collectVisualLines();
@@ -1094,7 +1516,7 @@ function reflowAfterFontChange() {
  const candidates = matches.length ? matches : sameBlock;
  const closest = candidates.reduce((a,b) =>
   Math.abs(b.blockLine - position) < Math.abs(a.blockLine - position) ? b : a);
- setFocus(closest.index);
+ setFocus(closest.index, scroll, scroll || closest.index !== state.index);
 }
 
 const $=id=>document.getElementById(id);
@@ -1102,10 +1524,45 @@ const state={file:null,fileMeta:null,kind:null,lines:[],index:0,pdf:null,pdfByte
 const safeGet=key=>{try{return localStorage.getItem(key)}catch{return null}};
 const safeSet=(key,value)=>{try{localStorage.setItem(key,value);return true}catch{return false}};
 const safeRemove=key=>{try{localStorage.removeItem(key)}catch{}};
+let language=initialLanguage(safeGet(LANGUAGE_KEY), navigator.language);
+const t=(key,params)=>translate(language,key,params);
+const aiErrors=new WeakMap();
 let recentMemory=[];
 const pendingCacheWrites=new Map();
 const recent=()=>{try{const stored=safeGet(RECENT_KEY);return stored?JSON.parse(stored):recentMemory}catch{return recentMemory}};
-const notify=(message,delay=3800)=>{const el=$('status');el.textContent=message;el.hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.hidden=true,delay)};
+let statusMessage;
+function notify(key,delay=3800,params){
+ const el=$('status');
+ statusMessage={key,params};
+ el.textContent=t(key,params);
+ el.hidden=false;
+ clearTimeout(notify.timer);
+ notify.timer=setTimeout(()=>el.hidden=true,delay);
+}
+function applyLanguage(){
+ document.documentElement.lang=language==='zh'?'zh-CN':'en';
+ document.title=t('product');
+ for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dataset.i18n);
+ for(const [suffix,attr] of [['aria','aria-label'],['title','title'],['placeholder','placeholder']]){
+  const source=`data-i18n-${suffix}`;
+  for(const el of document.querySelectorAll(`[${source}]`))el.setAttribute(attr,t(el.getAttribute(source)));
+ }
+ $('interfaceLanguage').value=language;
+ $('languageToggleLabel').lang=language==='zh'?'en':'zh-CN';
+ renderRecent();
+ renderPlayback();
+ renderFontSettings();
+ updateVoices();
+ if(!$('status').hidden&&statusMessage)$('status').textContent=t(statusMessage.key,statusMessage.params);
+ for(const output of $('sheetBody').querySelectorAll('.ai-error'))renderAiError(output);
+}
+function changeLanguage(value){
+ if(value===language)return;
+ language=value;
+ safeSet(LANGUAGE_KEY,value);
+ applyLanguage();
+ if(state.kind!=='pdf'&&state.lines.length)reflowTextKeepingPosition(false);
+}
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function saveRecent(record,moveToFront=false){
  const before=recent();
@@ -1119,11 +1576,11 @@ function saveRecent(record,moveToFront=false){
 function renderRecent(){
  const box=$('recentList'),items=recent();box.replaceChildren();
  const resume=$('resume');resume.hidden=!items.length;
- if(items.length){resume.textContent=`继续读《${items[0].name}》· 第 ${items[0].position+1} 行`;resume.onclick=()=>openRecent(items[0])}
- if(!items.length)box.textContent='还没有记录';
- for(const item of items){const button=document.createElement('button');button.textContent=`${item.name} · 第 ${item.position+1} 行${item.cached?'':' · 需重新选择'}`;button.onclick=()=>openRecent(item);box.append(button)}
+ if(items.length){resume.textContent=t('resume',{name:items[0].name,line:items[0].position+1});resume.onclick=()=>openRecent(items[0])}
+ if(!items.length)box.textContent=t('recentEmpty');
+ for(const item of items){const button=document.createElement('button');button.textContent=t(item.cached?'recentLine':'recentLineUncached',{name:item.name,line:item.position+1});button.onclick=()=>openRecent(item);box.append(button)}
  const cached=items.filter(item=>item.cached),size=cached.reduce((sum,item)=>sum+(item.size||0),0);
- $('clearCache').textContent=`清除本机缓存的文件（${cached.length} 个，共 ${(size/1048576).toFixed(1)} MB）`;
+ $('clearCache').textContent=t('cacheClear',{count:cached.length,size:(size/1048576).toFixed(1)});
 }
 async function loadRecentMetadata(){
  const stored=await cachedFileMetadata(),known=new Set(stored.map(item=>item.key));
@@ -1135,7 +1592,7 @@ async function loadRecentMetadata(){
 }
 async function openRecent(item){
  if(item.key&&(item.cached||pendingCacheWrites.has(item.key))){try{await pendingCacheWrites.get(item.key);const stored=await cachedFile(item.key);if(stored?.blob){const file=new File([stored.blob],stored.name,{type:stored.type,lastModified:stored.lastModified});await openFile(file,{fromCache:true});return}}catch{}}
- notify(item.cached||item.missingCache?'本机副本已被清除，请重新选择这个文件':'请重新选择这个文件，会回到上次位置',6500);
+ notify(item.cached||item.missingCache?'cacheMissing':'fileReselect',6500);
  $('fileInput').click();
 }
 let positionSaveTimer;
@@ -1151,14 +1608,55 @@ function lineRect(line){if(!line)return null;if(line.kind==='pdf'){const p=$(`pa
 function markerRgba(hex,a){const m=String(hex).match(/^#?([0-9a-f]{6})$/i);const n=parseInt(m?m[1]:'74c0fc',16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function paint(){const wraps=$('masks'),r=lineRect(state.lines[state.index]);if(!r||$('reader').hidden){wraps.hidden=true;return}wraps.hidden=false;const marker=state.hlStyle==='marker',mk=wraps.querySelector('.marker'),outline=wraps.querySelector('.focus-outline'),m=wraps.querySelectorAll('.mask');m.forEach(el=>el.hidden=marker);outline.hidden=marker;mk.hidden=!marker;if(marker){/* highlighter pen: tint only the current line, nothing else dimmed */Object.assign(mk.style,{left:`${r.left-4}px`,top:`${r.top-3}px`,width:`${r.right-r.left+8}px`,height:`${r.bottom-r.top+6}px`,background:markerRgba(state.markerColor,.45)});return}const a=Math.max(0,Math.min(innerHeight,r.top-4)),b=Math.max(a,Math.min(innerHeight,r.bottom+4)),l=Math.max(0,Math.min(innerWidth,r.left-4)),right=Math.max(l,Math.min(innerWidth,r.right+4));[[0,0,innerWidth,a],[0,b,innerWidth,innerHeight-b],[0,a,l,b-a],[right,a,innerWidth-right,b-a]].forEach(([x,y,w,h],i)=>Object.assign(m[i].style,{left:`${x}px`,top:`${y}px`,width:`${w}px`,height:`${h}px`}));Object.assign(outline.style,{left:`${l}px`,top:`${a}px`,width:`${right-l}px`,height:`${b-a}px`})}
 function moveBy(step,valid=()=>true){if(!valid())return false;const next=state.index+step;if(next<0||next>=state.lines.length)return false;setFocus(next);return true}
-function speakText(text,callbacks={}){if(!('speechSynthesis'in window)){notify('当前浏览器不支持朗读');return}const utterance=new SpeechSynthesisUtterance(text);utterance.rate=state.rate;const lang=languageForText(text);utterance.lang=lang==='zh'?'zh-CN':'en-US';const voices=speechSynthesis.getVoices();utterance.voice=voices.find(v=>v.voiceURI===state.voice[lang])||chooseDefaultVoice(voices,lang);utterance.onstart=callbacks.onstart||null;utterance.onend=callbacks.onend||null;utterance.onerror=e=>callbacks.onerror?.(e.error);speechSynthesis.speak(utterance)}
-const controller=createLineSpeechController({getText:()=>{const l=state.lines[state.index];return l?.kind==='pdf'?preparePdfSpeechLine(state.lines.filter(x=>x.page===l.page),state.lines.filter(x=>x.page===l.page).indexOf(l)):filterSpokenText(l?.text||'')},advance:valid=>moveBy(1,valid),paint,onStateChange:on=>{$('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'暂停朗读':'朗读');$('seconds').disabled=on;$('seconds').setAttribute('aria-label',on?'朗读中由语音推进':`每行 ${state.seconds} 秒`);if(on)stopAuto()},speak:speakText,cancel:()=>speechSynthesis?.cancel()});
-function stopAuto(){clearInterval(state.autoTimer);state.autoTimer=null;$('autoToggle').textContent='开启自动播放'}
-function startAuto(){controller.stop();state.autoTimer=setInterval(()=>{if(!controller.autoTick(()=>moveBy(1)))return;if(state.index===state.lines.length-1)stopAuto()},state.seconds*1000);$('autoToggle').textContent='停止自动播放'}
+function speakText(text,callbacks={}){if(!('speechSynthesis'in window)){notify('speechUnsupported');return}const utterance=new SpeechSynthesisUtterance(text);utterance.rate=state.rate;const lang=languageForText(text);utterance.lang=lang==='zh'?'zh-CN':'en-US';const voices=speechSynthesis.getVoices();utterance.voice=voices.find(v=>v.voiceURI===state.voice[lang])||chooseDefaultVoice(voices,lang);utterance.onstart=callbacks.onstart||null;utterance.onend=callbacks.onend||null;utterance.onerror=e=>callbacks.onerror?.(e.error);speechSynthesis.speak(utterance)}
+const controller=createLineSpeechController({
+ getText:()=>{
+  const line=state.lines[state.index];
+  if(line?.kind!=='pdf')return filterSpokenText(line?.text||'');
+  const pageLines=state.lines.filter(item=>item.page===line.page);
+  return preparePdfSpeechLine(pageLines,pageLines.indexOf(line));
+ },
+ advance:valid=>moveBy(1,valid),
+ paint,
+ onStateChange:on=>{if(on)stopAuto();else renderPlayback()},
+ speak:speakText,
+ cancel:()=>window.speechSynthesis?.cancel()
+});
+function renderPlayback(){
+ const play=$('play'),active=controller.active;
+ play.textContent=active?'❚❚':'▶';
+ play.title=t(active?'pauseSpeech':'readAloud');
+ play.setAttribute('aria-label',play.title);
+ const rate=$('rate');
+ rate.textContent=t('speechRate',{rate:formatSpeechRate(state.rate)});
+ rate.title=rate.textContent;
+ rate.setAttribute('aria-label',rate.title);
+ const seconds=$('seconds'),params={seconds:state.seconds};
+ seconds.textContent=t('lineSeconds',params);
+ seconds.title=t(active?'secondsDisabled':'lineSecondsLabel',params);
+ seconds.setAttribute('aria-label',seconds.title);
+ seconds.disabled=active;
+ $('autoToggle').textContent=t(state.autoTimer?'autoStop':'autoStart');
+}
+function stopAuto(){clearInterval(state.autoTimer);state.autoTimer=null;renderPlayback()}
+function startAuto(){controller.stop();state.autoTimer=setInterval(()=>{if(!controller.autoTick(()=>moveBy(1)))return;if(state.index===state.lines.length-1)stopAuto()},state.seconds*1000);renderPlayback()}
 function toggleAuto(){if(state.autoTimer)stopAuto();else startAuto()}
-function setSeconds(value){state.seconds=closestAutoSeconds(value);$('seconds').textContent=`每行 ${state.seconds}s`;$('seconds').setAttribute('aria-label',controller.active?'朗读中由语音推进':`每行 ${state.seconds} 秒`);$('autoSeconds').value=state.seconds;safeSet('mobileReader.seconds',String(state.seconds));if(state.autoTimer){stopAuto();startAuto()}}
-function updateVoices(){for(const lang of ['en','zh']){const select=$(`voice${lang==='en'?'En':'Zh'}`),old=state.voice[lang];select.replaceChildren(new Option('自动选择',''));for(const v of voicesForLanguage(speechSynthesis.getVoices(),lang))select.add(new Option(`${v.name} (${v.lang})`,v.voiceURI));select.value=old||''}}
-function markdownSource(raw){let source=raw,front='';const m=raw.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/);if(m){front=`<details class="frontmatter"><summary>文档信息</summary><pre>${esc(m[1])}</pre></details>`;source=raw.slice(m[0].length)}source=source.replace(/%%[\s\S]*?%%/g,'').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a);source=source.replace(/^>\s*\[!(\w+)\](.*)$/gm,(_,type,title)=>`> **${type.toUpperCase()}${title?' · '+title.trim():''}**`);return {front,source}}
+function setSeconds(value){
+ state.seconds=closestAutoSeconds(value);
+ $('autoSeconds').value=state.seconds;
+ safeSet('mobileReader.seconds',String(state.seconds));
+ if(state.autoTimer){stopAuto();startAuto()}else renderPlayback();
+}
+function updateVoices(){
+ const voices=window.speechSynthesis?.getVoices()||[];
+ for(const lang of ['en','zh']){
+  const select=$(`voice${lang==='en'?'En':'Zh'}`);
+  select.replaceChildren(new Option(t('voiceAutomatic'),''));
+  for(const v of voicesForLanguage(voices,lang))select.add(new Option(`${v.name} (${v.lang})`,v.voiceURI));
+  select.value=state.voice[lang]||'';
+ }
+}
+function markdownSource(raw){let source=raw,front='';const m=raw.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/);if(m){front=`<details class="frontmatter"><summary data-i18n="documentInfo">${esc(t('documentInfo'))}</summary><pre>${esc(m[1])}</pre></details>`;source=raw.slice(m[0].length)}source=source.replace(/%%[\s\S]*?%%/g,'').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a);source=source.replace(/^>\s*\[!(\w+)\](.*)$/gm,(_,type,title)=>`> **${type.toUpperCase()}${title?' · '+title.trim():''}**`);return {front,source}}
 function cleanHtml(raw){const parsed=new DOMParser().parseFromString(precleanHtml(raw),'text/html');parsed.querySelectorAll('link,style,script,iframe,form,base,meta,object,embed').forEach(el=>el.remove());const html=DOMPurify.sanitize(parsed.body.innerHTML,{FORBID_TAGS:['script','iframe','form','style','link','base','object','embed','svg','math'],FORBID_ATTR:['style','srcset','formaction'],ALLOW_DATA_ATTR:false,ALLOW_UNKNOWN_PROTOCOLS:false});const holder=document.createElement('div');holder.innerHTML=html;holder.querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src')||'';if(!/^https:\/\//i.test(src)&&!/^data:image\/(png|jpeg|gif|webp);base64,/i.test(src))img.remove();else{img.removeAttribute('onerror');img.loading='lazy'}});holder.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href')||'';if(!/^https:\/\//i.test(href))a.removeAttribute('href');else{a.target='_blank';a.rel='noopener noreferrer'}});return holder.innerHTML}
 function applyObsidianMarks(root){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];let node;while((node=walker.nextNode()))if(node.textContent.includes('=='))nodes.push(node);for(const textNode of nodes){const parts=textNode.textContent.split(/==([^=\n]+)==/g);if(parts.length<2)continue;const fragment=document.createDocumentFragment();parts.forEach((part,i)=>{if(i%2){const mark=document.createElement('mark');mark.textContent=part;fragment.append(mark)}else fragment.append(document.createTextNode(part))});textNode.replaceWith(fragment)}}
 function renderText(text){$('content').replaceChildren();for(const para of text.replace(/\r\n?/g,'\n').split(/\n\s*\n/)){const p=document.createElement('p');p.textContent=para;$('content').append(p)}}
@@ -1180,7 +1678,7 @@ async function openFile(file,{fromCache=false}={}){
  }
  $('home').hidden=true;$('reader').hidden=false;$('toolbar').hidden=false;$('topOpen').hidden=false;$('goHome').hidden=false;
  $('pdfZoom').hidden=state.kind!=='pdf';$('content').classList.toggle('pdf-content',state.kind==='pdf');
- $('fileName').textContent=file.name;notify('正在打开文件…',30000);
+ $('fileName').textContent=file.name;$('languageToggle').hidden=true;notify('openingFile',30000);
  try{
   if(state.kind==='pdf'){
    state.pdfBytes=new Uint8Array(await file.arrayBuffer());
@@ -1189,27 +1687,30 @@ async function openFile(file,{fromCache=false}={}){
   }else{
    const raw=await file.text();
    if(state.kind==='md'){
-    if(!window.markdownit||!window.DOMPurify)throw new Error('阅读库未加载');
+    if(!window.markdownit||!window.DOMPurify)throw new Error('Reading library unavailable',{cause:'libraryUnavailable'});
     const {front,source}=markdownSource(raw),md=markdownit({html:false,linkify:true,breaks:false});
     const safe=DOMPurify.sanitize(md.render(source),{FORBID_TAGS:['script','iframe','form'],FORBID_ATTR:['style']});
     $('content').innerHTML=front+safe;applyObsidianMarks($('content'));
    }else if(state.kind==='html'){
-    if(!window.DOMPurify)throw new Error('阅读库未加载');$('content').innerHTML=cleanHtml(raw);
+    if(!window.DOMPurify)throw new Error('Reading library unavailable',{cause:'libraryUnavailable'});$('content').innerHTML=cleanHtml(raw);
    }else renderText(raw);
    await applyReaderFontPreferences();
    state.lines=collectVisualLines();
   }
   if(state.kind==='pdf')setFocus(0,true,false);else setFocus(previous?.position||0,true);
-  $('status').hidden=true;if(!state.lines.length)notify('文件中没有可阅读的文字');
+  $('status').hidden=true;if(!state.lines.length)notify('noReadableText');
  }catch(error){
-  notify(`打开失败：${error.message||'文件无法读取'}`,7000);goHome();
+  if(error.cause==='libraryUnavailable')notify('libraryUnavailable',7000);
+  else if(error.message)notify('openFailed',7000,{detail:error.message});
+  else notify('openFailedGeneric',7000);
+  goHome();
  }
 }
 function goHome(){
  controller.stop();stopAuto();state.abort?.abort();closePdfSession();
  state.pdf=null;state.pdfBytes=null;state.file=null;state.fileMeta=null;state.kind=null;state.lines=[];
  $('content').replaceChildren();$('home').hidden=false;$('reader').hidden=true;$('toolbar').hidden=true;
- $('topOpen').hidden=true;$('goHome').hidden=true;$('pdfZoom').hidden=true;$('settings').hidden=true;$('cacheConfirm').hidden=true;$('fontClearConfirm').hidden=true;$('sheet').hidden=true;$('masks').hidden=true;
+ $('languageToggle').hidden=false;$('topOpen').hidden=true;$('goHome').hidden=true;$('pdfZoom').hidden=true;$('settings').hidden=true;$('cacheConfirm').hidden=true;$('fontClearConfirm').hidden=true;$('sheet').hidden=true;$('masks').hidden=true;
  renderRecent();window.scrollTo(0,0);
 }
 function indexNearPoint(x,y){let best=state.index,distance=Infinity;for(const line of state.lines){const r=lineRect(line);if(!r)continue;const d=Math.max(0,r.top-y,y-r.bottom)*3+Math.max(0,r.left-x,x-r.right);if(d<distance){distance=d;best=line.index}}return best}
@@ -1219,11 +1720,192 @@ function selectedContext(index){const line=state.lines[index];if(!line)return ''
 function renderedAnswer(text){if(!window.markdownit||!window.DOMPurify)return esc(text).replace(/\n/g,'<br>');return DOMPurify.sanitize(markdownit({html:false,linkify:true}).render(text),{FORBID_TAGS:['script','iframe','form'],FORBID_ATTR:['style']})}
 function keyAvailable(){state.key=state.key||safeGet('mobileReader.deepseekKey');if(state.key)return true;$('keyInput').value='';$('keyDialog').showModal();return false}
 function appendMessage(role,content){const div=document.createElement('div');div.className=role==='user'?'quote':'answer';if(role==='user')div.textContent=content;else div.innerHTML=renderedAnswer(content);$('sheetBody').append(div);$('sheetBody').scrollTop=$('sheetBody').scrollHeight;return div}
-async function streamDeepSeek(messages,onText){state.lastError='';if(!keyAvailable())return false;state.abort?.abort();const abort=new AbortController();state.abort=abort;try{const response=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${state.key}`},body:JSON.stringify({model:$('model').value.trim()||'deepseek-chat',stream:true,messages}),signal:abort.signal});if(!response.ok){if(response.status===401)throw new Error('key 无效，请在 ⋯ 里更换');if(response.status===402)throw new Error('DeepSeek 余额不足');const body=await response.text();if(/insufficient|balance|余额不足/i.test(body))throw new Error('DeepSeek 余额不足');throw new Error(`DeepSeek 请求失败（${response.status}）`)}const reader=response.body.getReader(),decoder=new TextDecoder();let rest='',done=false;while(!done){const part=await reader.read();if(part.done)break;const result=parseSseChunk(rest,decoder.decode(part.value,{stream:true}));rest=result.rest;for(const event of result.events){if(event.done){done=true;break}if(event.text)onText(event.text)}}return true}catch(error){if(error.name==='AbortError'){notify('已取消请求');return false}state.lastError=error instanceof TypeError?'连不上 DeepSeek':error.message||'连不上 DeepSeek';notify(state.lastError,6500);return false}finally{if(state.abort===abort)state.abort=null}}
-function openSheet(mode){$('sheet').hidden=false;$('sheetTitle').textContent=mode==='translate'?'翻译':'问 AI';$('askForm').hidden=mode==='translate';$('newChat').hidden=mode==='translate';$('sheetBody').replaceChildren();$('settings').hidden=true}
-async function askAI(mode,text=state.selection,index=state.selectedIndex){if(!text)return;state.pendingAction={mode,text,index};if(!keyAvailable())return;state.pendingAction=null;const context=selectedContext(index),line=state.lines[index],location=state.kind==='pdf'?`第 ${line?.page||1} 页`:'当前小节';openSheet(mode);if(mode==='ask')appendMessage('user',text);const tr=translationRequest(text);const user=mode==='translate'?`请翻译并解释选中文本（${tr.direction==='zh-en'?'中译英':'英译中'}）：\n${text}\n\n文件：${state.file.name}\n位置：${location}\n前后两行：\n${state.lines.slice(Math.max(0,index-2),index+3).map(l=>l.text).join('\n')}`:`引用：${text}\n文件：${state.file.name}\n位置：${location}\n上下文：\n${context}`;const system='你是阅读助手。用简体中文回答，术语保留英文。只根据给定上下文回答。'+(mode==='translate'?tr.instruction:'');const output=appendMessage('assistant','');let answer='';const messages=[{role:'system',content:system},...state.history,{role:'user',content:user}];const ok=await streamDeepSeek(messages,chunk=>{answer+=chunk;output.innerHTML=renderedAnswer(answer);$('sheetBody').scrollTop=$('sheetBody').scrollHeight});if(!ok&&state.lastError&&!answer){output.textContent='⚠️ '+state.lastError;output.classList.add('ai-error')}if(ok&&mode==='ask')state.history.push({role:'user',content:user},{role:'assistant',content:answer})}
-function sendFollowup(){const q=$('question').value.trim();if(!q)return;if(!keyAvailable()){state.pendingAction={mode:'followup',text:q};return}$('question').value='';appendMessage('user',q);const output=appendMessage('assistant','');let answer='';const messages=[{role:'system',content:'你是阅读助手。用简体中文回答，术语保留英文。只根据给定上下文回答。'},...state.history,{role:'user',content:q}];streamDeepSeek(messages,chunk=>{answer+=chunk;output.innerHTML=renderedAnswer(answer)}).then(ok=>{if(!ok&&state.lastError&&!answer){output.textContent='⚠️ '+state.lastError;output.classList.add('ai-error')}if(ok)state.history.push({role:'user',content:q},{role:'assistant',content:answer})})}
-function init(){initFontSettings();renderRecent();void loadRecentMetadata();state.key=safeGet('mobileReader.deepseekKey');const savedRate=Number(safeGet('mobileReader.rate'));state.rate=SPEECH_RATES.includes(savedRate)?savedRate:1;$('rate').textContent=`语速 ${formatSpeechRate(state.rate)}`;$('rate').setAttribute('aria-label',`语速 ${state.rate} 倍`);setSeconds(Number(safeGet('mobileReader.seconds'))||4);$('goHome').onclick=goHome;$('openBig').onclick=$('topOpen').onclick=()=>$('fileInput').click();$('zoomOut').onclick=()=>{state.zoom=Math.max(.6,Math.round((state.zoom-.2)*10)/10);scheduleReflow()};$('zoomIn').onclick=()=>{state.zoom=Math.min(3,Math.round((state.zoom+.2)*10)/10);scheduleReflow()};$('fileInput').onchange=e=>{openFile(e.target.files?.[0]);e.target.value=''};/* one-handed line buttons + page-turner keys */state.thumbSide=['left','right','bottom'].includes(safeGet('mobileReader.thumbSide'))?safeGet('mobileReader.thumbSide'):'right';$('thumbSide').value=state.thumbSide;const applyThumb=()=>{const pad=$('thumbPad'),reading=!$('reader').hidden,on=state.thumbSide!=='bottom';pad.hidden=!(reading&&on);pad.classList.toggle('left',state.thumbSide==='left');pad.classList.toggle('right',state.thumbSide!=='left');$('toolbar').classList.toggle('thumbs-on',on)};$('thumbSide').onchange=e=>{state.thumbSide=e.target.value;safeSet('mobileReader.thumbSide',state.thumbSide);applyThumb()};new MutationObserver(applyThumb).observe($('reader'),{attributes:true,attributeFilter:['hidden']});applyThumb();const stepLine=d=>controller.jump(valid=>moveBy(d,valid));$('thumbPrev').onclick=()=>stepLine(-1);$('thumbNext').onclick=()=>stepLine(1);document.addEventListener('keydown',e=>{if($('reader').hidden||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;if(t&&(t.closest?.('#settings,input,textarea,select,[contenteditable="true"]')))return;const next=['ArrowDown','ArrowRight','PageDown',' ','Enter','Spacebar'],prev=['ArrowUp','ArrowLeft','PageUp'];const d=next.includes(e.key)?1:prev.includes(e.key)?-1:0;if(!d)return;e.preventDefault();/* a focused button would also fire on Space/Enter: take focus off it */if(document.activeElement?.tagName==='BUTTON')document.activeElement.blur();stepLine(d)});$('prev').onclick=()=>{controller.jump(valid=>moveBy(-1,valid))};$('next').onclick=()=>{controller.jump(valid=>moveBy(1,valid))};$('play').onclick=()=>{if(controller.active)controller.stop();else controller.start()};$('rate').onclick=()=>{state.rate=nextSpeechRate(state.rate);$('rate').textContent=`语速 ${formatSpeechRate(state.rate)}`;$('rate').setAttribute('aria-label',`语速 ${state.rate} 倍`);safeSet('mobileReader.rate',String(state.rate));if(controller.active)void controller.jump(()=>{})};$('seconds').onclick=()=>setSeconds(nextAutoSeconds(state.seconds));$('autoSeconds').onchange=e=>setSeconds(e.target.value);$('more').onclick=()=>$('settings').hidden=!$('settings').hidden;$('closeSettings').onclick=()=>$('settings').hidden=true;state.hlStyle=safeGet('mobileReader.hlStyle')==='marker'?'marker':'mask';state.markerColor=/^#[0-9a-f]{6}$/i.test(safeGet('mobileReader.markerColor')||'')?safeGet('mobileReader.markerColor'):'#74c0fc';$('hlStyle').value=state.hlStyle;$('markerColor').value=state.markerColor;$('hlStyle').onchange=e=>{state.hlStyle=e.target.value==='marker'?'marker':'mask';safeSet('mobileReader.hlStyle',state.hlStyle);paint()};$('markerColor').onchange=e=>{state.markerColor=e.target.value;safeSet('mobileReader.markerColor',state.markerColor);paint()};$('shade').oninput=e=>document.documentElement.style.setProperty('--shade',`rgba(22,21,31,${Number(e.target.value)/100})`);$('fontSize').oninput=e=>{document.documentElement.style.setProperty('--reader-size',`${e.target.value}px`);scheduleReflow()};$('autoToggle').onclick=toggleAuto;$('clearCache').onclick=()=>$('cacheConfirm').hidden=false;$('cancelClear').onclick=()=>$('cacheConfirm').hidden=true;$('confirmClear').onclick=async()=>{await Promise.allSettled([...pendingCacheWrites.values()]);const cleared=await clearCachedFiles();if(cleared){const records=recent().map(item=>({...item,cached:false}));recentMemory=records;safeSet(RECENT_KEY,JSON.stringify(records));if(state.fileMeta)state.fileMeta={...state.fileMeta,cached:false};renderRecent();notify('本机文件缓存已清除')}else notify('无法清除本机缓存');$('cacheConfirm').hidden=true};$('themeToggle').onclick=()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';paint()};$('translateLine').onclick=()=>askAI('translate',state.lines[state.index]?.text,state.index);$('voicePreviewEn').onclick=()=>{speechSynthesis.cancel();speakText('This is an English voice preview.')};$('voicePreviewZh').onclick=()=>{speechSynthesis.cancel();speakText('这是中文语音试听。')};for(const lang of ['en','zh'])$(`voice${lang==='en'?'En':'Zh'}`).onchange=e=>state.voice[lang]=e.target.value;updateVoices();speechSynthesis.onvoiceschanged=updateVoices;$('changeKey').onclick=()=>{$('keyInput').value='';$('keyDialog').showModal()};$('deleteKey').onclick=()=>{state.key=null;safeRemove('mobileReader.deepseekKey');notify('key 已删除')};$('saveKey').onclick=()=>{const value=$('keyInput').value.trim();if(!value)return;state.key=value;const saved=safeSet('mobileReader.deepseekKey',value);$('keyHint').textContent=saved?'':'此环境无法保存 key；本页关闭后会丢失。';$('keyDialog').close();if(!saved)notify('key 仅保存在当前页面');const pending=state.pendingAction;if(pending){state.pendingAction=null;if(pending.mode==='followup')sendFollowup();else askAI(pending.mode,pending.text,pending.index)}};$('cancelKey').onclick=()=>{state.pendingAction=null;$('keyDialog').close()};$('closeSheet').onclick=()=>$('sheet').hidden=true;$('abort').onclick=()=>state.abort?.abort();$('newChat').onclick=()=>{state.history=[];$('sheetBody').replaceChildren();notify('已开始新对话')};$('sendQuestion').onclick=sendFollowup;$('selectionMenu').onclick=e=>{const action=e.target.dataset.action;if(!action)return;$('selectionMenu').hidden=true;if(action==='speak'){controller.stop();speechSynthesis.cancel();speakText(state.selection)}else askAI(action,state.selection,state.selectedIndex)};let selectionTimer;document.addEventListener('selectionchange',()=>{clearTimeout(selectionTimer);selectionTimer=setTimeout(showSelectionMenu,300)});$('content').addEventListener('click',async e=>{if(selectionText())return;const page=e.target.closest('.pdf-page');if(page&&pdfSession){const entry=pdfSession.pages[Number(page.id.slice(5))-1];if(entry&&!entry.lines)await getPdfText(pdfSession,entry)}const index=indexNearPoint(e.clientX,e.clientY);controller.jump(valid=>{if(valid())setFocus(index)})});document.addEventListener('scroll',()=>{paint();queuePdfSchedule()},{passive:true});window.addEventListener('resize',scheduleReflow);window.addEventListener('orientationchange',scheduleReflow);document.addEventListener('visibilitychange',()=>{if(document.hidden&&controller.active){controller.stop();notify('返回后点 ▶ 继续',7000)}});document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});document.addEventListener('dragleave',()=>document.body.classList.remove('drop'));document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');openFile(e.dataTransfer.files?.[0])})}
+function deepSeekError(key,params){
+ state.lastError={key,params};
+ notify(key,6500,params);
+ return false;
+}
+async function streamDeepSeek(messages,onText){
+ state.lastError=null;
+ if(!keyAvailable())return false;
+ state.abort?.abort();
+ const abort=new AbortController();
+ state.abort=abort;
+ try{
+  const response=await fetch('https://api.deepseek.com/chat/completions',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':`Bearer ${state.key}`},
+   body:JSON.stringify({model:$('model').value.trim()||'deepseek-chat',stream:true,messages}),
+   signal:abort.signal
+  });
+  if(!response.ok){
+   if(response.status===401)return deepSeekError('keyInvalid');
+   if(response.status===402||/insufficient|balance|\u4f59\u989d\u4e0d\u8db3/i.test(await response.text())){
+    return deepSeekError('deepSeekBalance');
+   }
+   return deepSeekError('deepSeekFailed',{status:response.status});
+  }
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let rest='',done=false;
+  while(!done){
+   const part=await reader.read();
+   if(part.done)break;
+   const result=parseSseChunk(rest,decoder.decode(part.value,{stream:true}));
+   rest=result.rest;
+   for(const event of result.events){
+    if(event.done){done=true;break}
+    if(event.text)onText(event.text);
+   }
+  }
+  return true;
+ }catch(error){
+  if(error.name==='AbortError'){notify('requestCancelled');return false}
+  if(error instanceof TypeError||!error.message)return deepSeekError('deepSeekConnection');
+  return deepSeekError('deepSeekUnexpected',{detail:error.message});
+ }finally{
+  if(state.abort===abort)state.abort=null;
+ }
+}
+function openSheet(mode){
+ $('sheet').hidden=false;
+ const title=$('sheetTitle');
+ title.dataset.i18n=mode;
+ title.textContent=t(mode);
+ $('askForm').hidden=mode==='translate';
+ $('newChat').hidden=mode==='translate';
+ $('sheetBody').replaceChildren();
+ $('settings').hidden=true;
+}
+function renderAiError(output){
+ const {key,params}=aiErrors.get(output);
+ output.textContent=t('aiError',{message:t(key,params)});
+}
+function showAiError(output,answer){
+ if(!state.lastError||answer)return;
+ aiErrors.set(output,state.lastError);
+ output.classList.add('ai-error');
+ renderAiError(output);
+}
+async function askAI(mode,text=state.selection,index=state.selectedIndex){
+ if(!text)return;
+ state.pendingAction={mode,text,index};
+ if(!keyAvailable())return;
+ state.pendingAction=null;
+ const line=state.lines[index];
+ const location=state.kind==='pdf'?t('pdfLocation',{page:line?.page||1}):t('sectionLocation');
+ const params={text,file:state.file.name,location};
+ let system,user;
+ openSheet(mode);
+ if(mode==='translate'){
+  const tr=translationRequest(text,language);
+  system=`${t('translateSystem')} ${tr.instruction}`;
+  user=t('translationPrompt',{
+   ...params,
+   direction:t(tr.direction==='zh-en'?'directionZhEn':'directionEnZh'),
+   context:state.lines.slice(Math.max(0,index-2),index+3).map(l=>l.text).join('\n')
+  });
+ }else{
+  appendMessage('user',text);
+  system=t('askSystem');
+  user=t('askPrompt',{...params,context:selectedContext(index)});
+ }
+ const output=appendMessage('assistant','');
+ let answer='';
+ const messages=[{role:'system',content:system},...state.history,{role:'user',content:user}];
+ const ok=await streamDeepSeek(messages,chunk=>{
+  answer+=chunk;
+  output.innerHTML=renderedAnswer(answer);
+  $('sheetBody').scrollTop=$('sheetBody').scrollHeight;
+ });
+ if(!ok)showAiError(output,answer);
+ if(ok&&mode==='ask')state.history.push({role:'user',content:user},{role:'assistant',content:answer});
+}
+function sendFollowup(){
+ const q=$('question').value.trim();
+ if(!q)return;
+ if(!keyAvailable()){state.pendingAction={mode:'followup',text:q};return}
+ $('question').value='';
+ appendMessage('user',q);
+ const output=appendMessage('assistant','');
+ let answer='';
+ const messages=[{role:'system',content:t('askSystem')},...state.history,{role:'user',content:q}];
+ streamDeepSeek(messages,chunk=>{answer+=chunk;output.innerHTML=renderedAnswer(answer)}).then(ok=>{
+  if(!ok)showAiError(output,answer);
+  if(ok)state.history.push({role:'user',content:q},{role:'assistant',content:answer});
+ });
+}
+function init(){
+ $('languageToggle').onclick=()=>changeLanguage(language==='zh'?'en':'zh');
+ $('interfaceLanguage').onchange=event=>changeLanguage(event.target.value);
+ initFontSettings();
+ void loadRecentMetadata();
+ state.key=safeGet('mobileReader.deepseekKey');
+ const savedRate=Number(safeGet('mobileReader.rate'));
+ state.rate=SPEECH_RATES.includes(savedRate)?savedRate:1;
+ setSeconds(Number(safeGet('mobileReader.seconds'))||4);
+ $('goHome').onclick=goHome;
+ $('openBig').onclick=$('topOpen').onclick=()=>$('fileInput').click();
+ $('zoomOut').onclick=()=>{state.zoom=Math.max(.6,Math.round((state.zoom-.2)*10)/10);scheduleReflow()};
+ $('zoomIn').onclick=()=>{state.zoom=Math.min(3,Math.round((state.zoom+.2)*10)/10);scheduleReflow()};
+ $('fileInput').onchange=e=>{openFile(e.target.files?.[0]);e.target.value=''};
+ // One-handed line buttons and page-turner keys.
+ state.thumbSide=['left','right','bottom'].includes(safeGet('mobileReader.thumbSide'))?safeGet('mobileReader.thumbSide'):'right';
+ $('thumbSide').value=state.thumbSide;
+ const applyThumb=()=>{const pad=$('thumbPad'),reading=!$('reader').hidden,on=state.thumbSide!=='bottom';pad.hidden=!(reading&&on);pad.classList.toggle('left',state.thumbSide==='left');pad.classList.toggle('right',state.thumbSide!=='left');$('toolbar').classList.toggle('thumbs-on',on)};
+ $('thumbSide').onchange=e=>{state.thumbSide=e.target.value;safeSet('mobileReader.thumbSide',state.thumbSide);applyThumb()};
+ new MutationObserver(applyThumb).observe($('reader'),{attributes:true,attributeFilter:['hidden']});
+ applyThumb();
+ const stepLine=d=>controller.jump(valid=>moveBy(d,valid));
+ $('thumbPrev').onclick=()=>stepLine(-1);
+ $('thumbNext').onclick=()=>stepLine(1);
+ document.addEventListener('keydown',e=>{if($('reader').hidden||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;if(t&&(t.closest?.('#settings,#more,input,textarea,select,[contenteditable="true"]')))return;const next=['ArrowDown','ArrowRight','PageDown',' ','Enter','Spacebar'],prev=['ArrowUp','ArrowLeft','PageUp'];const d=next.includes(e.key)?1:prev.includes(e.key)?-1:0;if(!d)return;e.preventDefault();/* a focused button would also fire on Space/Enter: take focus off it */if(document.activeElement?.tagName==='BUTTON')document.activeElement.blur();stepLine(d)});
+ $('prev').onclick=()=>{controller.jump(valid=>moveBy(-1,valid))};
+ $('next').onclick=()=>{controller.jump(valid=>moveBy(1,valid))};
+ $('play').onclick=()=>{if(controller.active)controller.stop();else controller.start()};
+ $('rate').onclick=()=>{state.rate=nextSpeechRate(state.rate);renderPlayback();safeSet('mobileReader.rate',String(state.rate));if(controller.active)void controller.jump(()=>{})};
+ $('seconds').onclick=()=>setSeconds(nextAutoSeconds(state.seconds));
+ $('autoSeconds').onchange=e=>setSeconds(e.target.value);
+ $('more').onclick=()=>$('settings').hidden=!$('settings').hidden;
+ $('closeSettings').onclick=()=>$('settings').hidden=true;
+ state.hlStyle=safeGet('mobileReader.hlStyle')==='marker'?'marker':'mask';
+ state.markerColor=/^#[0-9a-f]{6}$/i.test(safeGet('mobileReader.markerColor')||'')?safeGet('mobileReader.markerColor'):'#74c0fc';
+ $('hlStyle').value=state.hlStyle;
+ $('markerColor').value=state.markerColor;
+ $('hlStyle').onchange=e=>{state.hlStyle=e.target.value==='marker'?'marker':'mask';safeSet('mobileReader.hlStyle',state.hlStyle);paint()};
+ $('markerColor').onchange=e=>{state.markerColor=e.target.value;safeSet('mobileReader.markerColor',state.markerColor);paint()};
+ $('shade').oninput=e=>document.documentElement.style.setProperty('--shade',`rgba(22,21,31,${Number(e.target.value)/100})`);
+ $('fontSize').oninput=e=>{document.documentElement.style.setProperty('--reader-size',`${e.target.value}px`);scheduleReflow()};
+ $('autoToggle').onclick=toggleAuto;
+ $('clearCache').onclick=()=>$('cacheConfirm').hidden=false;
+ $('cancelClear').onclick=()=>$('cacheConfirm').hidden=true;
+ $('confirmClear').onclick=async()=>{await Promise.allSettled([...pendingCacheWrites.values()]);const cleared=await clearCachedFiles();if(cleared){const records=recent().map(item=>({...item,cached:false}));recentMemory=records;safeSet(RECENT_KEY,JSON.stringify(records));if(state.fileMeta)state.fileMeta={...state.fileMeta,cached:false};renderRecent();notify('cacheCleared')}else notify('cacheClearFailed');$('cacheConfirm').hidden=true};
+ $('themeToggle').onclick=()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';paint()};
+ $('translateLine').onclick=()=>askAI('translate',state.lines[state.index]?.text,state.index);
+ $('voicePreviewEn').onclick=()=>{window.speechSynthesis?.cancel();speakText('This is an English voice preview.')};
+ $('voicePreviewZh').onclick=()=>{window.speechSynthesis?.cancel();speakText('这是中文语音试听。')};
+ for(const lang of ['en','zh'])$(`voice${lang==='en'?'En':'Zh'}`).onchange=e=>state.voice[lang]=e.target.value;
+ if(window.speechSynthesis)speechSynthesis.onvoiceschanged=updateVoices;
+ $('changeKey').onclick=()=>{$('keyInput').value='';$('keyDialog').showModal()};
+ $('deleteKey').onclick=()=>{state.key=null;safeRemove('mobileReader.deepseekKey');notify('keyDeleted')};
+ $('saveKey').onclick=()=>{const value=$('keyInput').value.trim();if(!value)return;state.key=value;const saved=safeSet('mobileReader.deepseekKey',value);$('keyHint').hidden=saved;$('keyDialog').close();if(!saved)notify('keyUnsaved');const pending=state.pendingAction;if(pending){state.pendingAction=null;if(pending.mode==='followup')sendFollowup();else askAI(pending.mode,pending.text,pending.index)}};
+ $('cancelKey').onclick=()=>{state.pendingAction=null;$('keyDialog').close()};
+ $('closeSheet').onclick=()=>$('sheet').hidden=true;
+ $('abort').onclick=()=>state.abort?.abort();
+ $('newChat').onclick=()=>{state.history=[];$('sheetBody').replaceChildren();notify('chatStarted')};
+ $('sendQuestion').onclick=sendFollowup;
+ $('selectionMenu').onclick=e=>{const action=e.target.dataset.action;if(!action)return;$('selectionMenu').hidden=true;if(action==='speak'){controller.stop();window.speechSynthesis?.cancel();speakText(state.selection)}else askAI(action,state.selection,state.selectedIndex)};
+ let selectionTimer;
+ document.addEventListener('selectionchange',()=>{clearTimeout(selectionTimer);selectionTimer=setTimeout(showSelectionMenu,300)});
+ $('content').addEventListener('click',async e=>{if(selectionText())return;const page=e.target.closest('.pdf-page');if(page&&pdfSession){const entry=pdfSession.pages[Number(page.id.slice(5))-1];if(entry&&!entry.lines)await getPdfText(pdfSession,entry)}const index=indexNearPoint(e.clientX,e.clientY);controller.jump(valid=>{if(valid())setFocus(index)})});
+ document.addEventListener('scroll',()=>{paint();queuePdfSchedule()},{passive:true});
+ window.addEventListener('resize',scheduleReflow);
+ window.addEventListener('orientationchange',scheduleReflow);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&controller.active){controller.stop();notify('speechResume',7000)}});
+ document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
+ document.addEventListener('dragleave',()=>document.body.classList.remove('drop'));
+ document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');openFile(e.dataTransfer.files?.[0])});
+ applyLanguage();
+}
 let reflowTimer;function scheduleReflow(){clearTimeout(reflowTimer);reflowTimer=setTimeout(async()=>{if(!state.file)return;const old=state.index;if(state.kind==='pdf'){rebuildPdfLayout();setFocus(Math.min(old,state.lines.length-1),true,false)}else{state.lines=collectVisualLines();setFocus(Math.min(old,state.lines.length-1),false,false)}},250)}
 init();
 

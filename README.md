@@ -46,3 +46,11 @@ Choose Open URL on the home page or in the ⋯ menu and paste a URL or shared te
 ## Cloud library
 
 Enter your sync key under Cloud library in settings, then open Library from the home page or tap ☆ while reading a web article. Create folders, rename, move or remove saved articles, and sync reading positions across devices. Article content and folders are stored in the author's own Cloudflare D1 database and accessed with a sync key. Enter the key once per device. It stays in that browser and in Cloudflare configuration. Articles previously read on a device remain available offline. Library changes require an internet connection.
+
+## 存进 Obsidian 与导出备份
+
+阅读网页时，在 ⋯ 菜单选择「存进 Obsidian」可预览 Markdown，再复制并打开 Obsidian，或下载单篇 .md。收藏夹文章的 ⋯ 菜单也提供此入口。设置里可指定 vault 和存放文件夹，默认路径为 `resource/collection/clippings`。已设置 DeepSeek key 时，可手动生成并编辑摘要。设置 → 云端收藏 →「导出全部为 Markdown」会将全部收藏按文件夹打包为 ZIP，包含正文和 Clippings frontmatter。导出可取消，失败文章会列出标题。
+
+## Save to Obsidian and export backups
+
+Choose Save to Obsidian from a web article's ⋯ menu or a saved article's menu to preview Markdown, copy it and open Obsidian, or download a single .md file. Configure the vault and destination folder in settings. The default folder is `resource/collection/clippings`. With a DeepSeek key configured, you can manually generate and edit a summary. Under Cloud library in settings, Export all as Markdown downloads a ZIP organized by folder with article content and Clippings frontmatter. Export can be cancelled, and failed articles are listed by title.

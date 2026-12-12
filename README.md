@@ -18,3 +18,23 @@ Files stay in your browser and are never uploaded. To translate or ask AI about 
 
 - 内置 **iA Writer Quattro S**（Regular、Bold）：Copyright 2017 IBM Corp. and iA Inc.，采用 SIL Open Font License 1.1 授权，以原样嵌入网页，未作修改。
 - 其他字体（例如方正屏显雅宋）**不随网页分发**。需要时由使用者在自己的设备上「导入字体文件」，字体只保存在该设备的浏览器本地存储里，不会上传。
+
+## 网页文章
+
+在首页或 ⋯ 菜单选择「打开网址」，粘贴网址或分享文字。网址经过作者自建的 Cloudflare 中转服务抓取，中转不记录网址。需要登录的网站不支持。提取后的文章会缓存在本机，可在「最近打开」离线继续阅读。
+
+## iOS 快捷指令「用随身阅读打开」
+
+1. 新建快捷指令，在详细信息里开启「在共享表单中显示」，接收类型选择「URL」和「文本」。
+2. 添加「URL 编码」动作，编码快捷指令的输入。
+3. 添加「打开 URL」动作，地址填写 `https://dafwsfasd.github.io/mobile-reader/#url=`，后面接编码结果。
+
+## Web articles
+
+Choose Open URL on the home page or in the ⋯ menu and paste a URL or shared text. The URL passes through the author's self-hosted Cloudflare proxy to fetch the page. The proxy does not log URLs. Sites requiring login are unsupported. Extracted articles are cached locally for offline reading from Recently opened.
+
+## iOS shortcut “Open in Pocket Reader”
+
+1. Create a shortcut, enable Show in Share Sheet in its details, and accept URLs and Text.
+2. Add URL Encode and encode the shortcut input.
+3. Add Open URLs with `https://dafwsfasd.github.io/mobile-reader/#url=` followed by the encoded result.

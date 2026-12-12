@@ -38,3 +38,11 @@ Choose Open URL on the home page or in the ⋯ menu and paste a URL or shared te
 1. Create a shortcut, enable Show in Share Sheet in its details, and accept URLs and Text.
 2. Add URL Encode and encode the shortcut input.
 3. Add Open URLs with `https://dafwsfasd.github.io/mobile-reader/#url=` followed by the encoded result.
+
+## 云端收藏夹
+
+在设置的「云端收藏」里输入同步密钥，再从首页打开「收藏夹」，或在阅读网页时点 ☆ 收藏。可以新建文件夹、重命名、移动和删除收藏，阅读位置也会同步。收藏正文和文件夹存于作者自己的 Cloudflare D1，通过同步密钥访问。每台设备输入一次密钥，密钥只保存在当前设备的浏览器和 Cloudflare 配置里。本机看过的收藏可离线阅读，修改收藏需要联网。
+
+## Cloud library
+
+Enter your sync key under Cloud library in settings, then open Library from the home page or tap ☆ while reading a web article. Create folders, rename, move or remove saved articles, and sync reading positions across devices. Article content and folders are stored in the author's own Cloudflare D1 database and accessed with a sync key. Enter the key once per device. It stays in that browser and in Cloudflare configuration. Articles previously read on a device remain available offline. Library changes require an internet connection.
